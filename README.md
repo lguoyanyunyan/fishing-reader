@@ -1,72 +1,111 @@
-# Fishing Reader Prototype
+<p align="center">
+  <img src="src-tauri/icons/tray-icon.png" width="64" alt="Fishing Reader" />
+</p>
 
-A low-distraction local novel reader prototype aimed at a future Tauri desktop app.
+<h1 align="center">Fishing Reader</h1>
 
-The frontend has no runtime npm dependencies, so the reading experience can be tested in a browser first. After Rust/Cargo and the Tauri CLI are available, the same frontend can run inside the Tauri shell.
+<p align="center">
+  低干扰 · 护眼 · 快速隐藏 — 一款为碎片时间打造的本地小说阅读器
+</p>
 
-## Implemented
+<p align="center">
+  <img src="https://img.shields.io/badge/Tauri-2-ffc131?logo=tauri&logoColor=white" alt="Tauri 2" />
+  <img src="https://img.shields.io/badge/Rust-2021-dea584?logo=rust&logoColor=white" alt="Rust" />
+  <img src="https://img.shields.io/badge/platform-Windows-blue?logo=windows" alt="Windows" />
+  <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT" />
+</p>
 
-- Open local `.txt` files
-- Drag and drop `.txt` files into the reader
-- Try UTF-8 / GB18030 / GBK decoding
-- Detect common chapter headings
-- Chapter list and chapter jump
-- Previous/next chapter and previous/next page
-- Save reading position in `localStorage`
-- Clear saved progress and reset local reading settings
-- Four eye-friendly themes
-- Font size, line height, and opacity controls
-- Custom window title text
-- Collapsible side panel and hideable toolbar
-- Stealth display mode and quick privacy screen
-- Search across the current book, with result jump
-- Tauri 2 project config and minimal Rust entry
-- Tauri global API bridge for native window title sync
-- Tauri bridge for native always-on-top state
-- Rust commands: `app_ready` and `read_text_file`
+---
 
-## Technical Chain
+## ✨ 功能
 
-See [docs/技术链.md](docs/技术链.md) for the full development chain, including the current browser prototype stack, the future Tauri desktop stack, environment requirements, commands, and verification steps.
+| 类别 | 功能 |
+|------|------|
+| 📖 阅读 | 打开本地 `.txt` 文件、拖拽导入、自动识别章节生成目录 |
+| 🈂️ 编码 | Rust 侧自动检测 UTF-8 / GB18030 / GBK，不乱码 |
+| 🎨 主题 | 5 套护眼配色：柔和纸张 / 暖灰阅读 / 夜间模式 / 墨绿低亮 / CLI 终端风 |
+| ⚙️ 调节 | 字号、行高、窗口透明度独立可调 |
+| 🕵️ 低调 | 自定义窗口标题、隐私屏（伪装日志输出）、低调模式、窗口置顶 |
+| 🔍 搜索 | 全文关键词搜索，高亮匹配，点击结果跳转 |
+| 💾 进度 | 自动保存阅读位置，关闭后重开恢复 |
+| 📌 托盘 | 关闭窗口缩小至系统托盘，左键恢复，右键菜单退出 |
+| 🔧 开关 | 侧栏设置「关闭时缩小至托盘」开关，随时切换行为 |
 
-## Shortcuts
+## ⌨️ 快捷键
 
-- `Esc`: restore side panel, toolbar, and normal reading view
-- `Alt + Q`: toggle privacy screen
-- `Alt + S`: show/hide side panel
-- `Alt + H`: show/hide toolbar
-- `Alt + T`: cycle theme
-- `Alt + M`: toggle stealth mode
-- `Alt + Left / Right`: previous/next page
-- `Alt + Up / Down`: previous/next chapter
+| 快捷键 | 功能 |
+|--------|------|
+| `Esc` | 切换侧栏和工具栏（隐藏 ↔ 恢复） |
+| `Alt` + `←` `→` | 上一页 / 下一页 |
+| `Alt` + `↑` `↓` | 上一章 / 下一章 |
+| `Alt` + `Q` | 快速隐私屏 |
+| `Alt` + `S` | 显示 / 隐藏侧栏 |
+| `Alt` + `H` | 显示 / 隐藏工具栏 |
+| `Alt` + `T` | 切换主题 |
+| `Alt` + `M` | 低调模式 |
 
-## Browser Preview
+## 🚀 快速开始
 
-```powershell
-npm.cmd run dev
+### 前置环境
+
+- [Node.js](https://nodejs.org/)（npm）
+- [Rust](https://rustup.rs/)（cargo）
+- Windows WebView2 Runtime（Windows 10/11 自带）
+
+### 浏览器预览（不需要 Rust）
+
+```bash
+npm install
+npm run dev
+# 打开 http://localhost:5173
 ```
 
-Open:
+### Tauri 桌面运行
 
-```text
-http://localhost:5173
+```bash
+npm install
+npm run tauri:dev
 ```
 
-You can also open `index.html` directly for basic testing.
+### 打包为 exe
 
-## Tauri Run
-
-Rust/Cargo is required before running the desktop shell.
-
-```powershell
-npm.cmd install
-npm.cmd run tauri:dev
+```bash
+npm run tauri:build
+# → src-tauri\target\release\fishing-reader.exe
 ```
 
-Rust/Cargo and the local Tauri CLI have been installed and verified on this machine. If a new terminal cannot find `cargo`, reopen the terminal or add `%USERPROFILE%\.cargo\bin` to `Path`.
+## 🏗️ 技术栈
 
-The release executable is generated at:
+| 层 | 技术 |
+|----|------|
+| 桌面框架 | [Tauri 2](https://tauri.app/) |
+| 后端 | Rust 2021（编码检测、章节解析、配置持久化） |
+| 前端 | Vanilla JavaScript + CSS（零运行时依赖） |
+| 存储 | 浏览器 `localStorage`；桌面版迁移至 `%APPDATA%\local.fishing.reader\` |
 
-```text
-src-tauri\target\release\fishing-reader.exe
+## 📁 目录结构
+
 ```
+├── index.html              # 入口页面
+├── src/
+│   ├── app.js              # 阅读器主逻辑
+│   ├── styles.css          # 主题与布局
+│   └── tauri-bridge.js     # Tauri / 浏览器双环境桥接
+├── scripts/
+│   ├── dev-server.mjs      # 本地预览服务
+│   ├── build.mjs           # 静态构建
+│   └── gen-tray-icon.py    # 托盘图标生成
+├── src-tauri/
+│   ├── Cargo.toml
+│   ├── tauri.conf.json
+│   ├── capabilities/
+│   ├── icons/
+│   └── src/
+│       └── main.rs         # Rust 命令 & 托盘逻辑
+└── docs/
+    └── 摸鱼小说阅读器需求文档.md
+```
+
+## 📄 License
+
+MIT © Fishing Reader
