@@ -11,7 +11,6 @@ import {
   setNativeAlwaysOnTop,
   setNativeCloseToTray,
   setNativeTitle,
-  startNativeDrag,
   toggleNativeMaximize
 } from "./tauri-bridge.js";
 
@@ -548,11 +547,6 @@ function wireEvents() {
     if (file) handleFile(file);
   });
   elements.titlebar.addEventListener("dblclick", () => toggleNativeMaximize());
-  elements.titlebar.addEventListener("mousedown", (event) => {
-    if (event.button === 0 && event.target.closest(".titlebar-controls") === null) {
-      startNativeDrag();
-    }
-  });
   elements.windowMinimize.addEventListener("click", () => minimizeNativeWindow());
   elements.windowMaximize.addEventListener("click", () => toggleNativeMaximize());
   elements.windowClose.addEventListener("click", () => closeNativeWindow());
