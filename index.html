@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notes</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="app-shell" data-theme="paper">
+      <header id="titlebar" class="custom-titlebar" data-tauri-drag-region>
+        <div class="titlebar-brand" data-tauri-drag-region>
+          <span class="titlebar-icon" data-tauri-drag-region>N</span>
+          <span id="titlebarTitle" data-tauri-drag-region>Notes</span>
+        </div>
+        <div class="titlebar-controls">
+          <button id="windowMinimize" type="button" aria-label="Minimize">-</button>
+          <button id="windowMaximize" type="button" aria-label="Maximize">□</button>
+          <button id="windowClose" type="button" aria-label="Close">×</button>
+        </div>
+      </header>
+      <aside class="side-panel" id="sidePanel" aria-label="目录和设置">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">本地文档</p>
+            <h1 id="appTitle">Notes</h1>
+          </div>
+          <button class="icon-button" id="collapsePanel" title="收起侧栏" aria-label="收起侧栏">‹</button>
+        </div>
+
+        <label class="file-picker" data-testid="open-file">
+          <input id="fileInput" type="file" accept=".txt,text/plain" data-testid="file-input" />
+          <span>打开 TXT</span>
+        </label>
+
+        <div class="control-grid">
+          <label>
+            <span>主题</span>
+            <select id="themeSelect" data-testid="theme-select">
+              <option value="paper">柔和纸张</option>
+              <option value="warm">暖灰阅读</option>
+              <option value="night">夜间模式</option>
+              <option value="green">墨绿低亮</option>
+              <option value="codex-cli">Codex CLI</option>
+            </select>
+          </label>
+          <label>
+            <span>标题</span>
+            <input id="titleInput" type="text" value="Notes" maxlength="32" />
+          </label>
+          <label>
+            <span>字号</span>
+            <input id="fontSize" type="range" min="13" max="28" value="18" data-testid="font-size" />
+          </label>
+          <label>
+            <span>行高</span>
+            <input id="lineHeight" type="range" min="1.35" max="2.2" step="0.05" value="1.75" data-testid="line-height" />
+          </label>
+          <label class="range-field">
+            <span>窗体透明度 <output id="opacityValue">96%</output></span>
+            <input id="opacity" type="range" min="0.35" max="1" step="0.01" value="0.96" />
+          </label>
+          <label class="checkbox-row">
+            <input id="alwaysOnTop" type="checkbox" data-testid="always-on-top" />
+            <span>窗口置顶</span>
+          </label>
+          <label class="checkbox-row">
+            <input id="closeToTray" type="checkbox" data-testid="close-to-tray" />
+            <span>关闭时缩小至托盘</span>
+          </label>
+        </div>
+
+        <div class="quick-actions">
+          <button id="prevChapter" title="上一章" data-testid="prev-chapter">上一章</button>
+          <button id="nextChapter" title="下一章" data-testid="next-chapter">下一章</button>
+          <button id="stealthMode" title="切换低调模式" data-testid="stealth-mode">低调模式</button>
+        </div>
+
+        <div class="privacy-actions">
+          <button id="clearProgress" type="button" data-testid="clear-progress">清除进度</button>
+          <button id="resetSettings" type="button" data-testid="reset-settings">恢复默认设置</button>
+        </div>
+
+        <div class="search-wrap">
+          <label>
+            <span>搜索</span>
+            <input id="searchInput" type="search" placeholder="关键词" data-testid="search-input" />
+          </label>
+          <ol id="searchResults" class="search-results" data-testid="search-results"></ol>
+        </div>
+
+        <div class="chapter-wrap">
+          <div class="section-title">目录</div>
+          <ol id="chapterList" class="chapter-list" data-testid="chapter-list"></ol>
+        </div>
+      </aside>
+
+      <main class="reader-area">
+        <header class="reader-toolbar" id="toolbar">
+          <button class="icon-button menu-button" id="showPanel" title="显示侧栏" aria-label="显示侧栏">☰</button>
+          <div class="book-meta">
+            <strong id="bookName">未打开文件</strong>
+            <span id="progressText">准备阅读</span>
+          </div>
+          <div class="toolbar-actions">
+            <button class="icon-button" id="prevPage" title="上一页" aria-label="上一页">←</button>
+            <button class="icon-button" id="nextPage" title="下一页" aria-label="下一页">→</button>
+            <button class="icon-button" id="toggleToolbar" title="隐藏工具栏" aria-label="隐藏工具栏">⌄</button>
+            <button class="icon-button" id="privacyToggle" title="快速隐藏正文" aria-label="快速隐藏正文">○</button>
+          </div>
+        </header>
+
+        <section class="reader-scroll" id="readerScroll" tabindex="0" aria-label="小说正文">
+          <article id="readerContent" class="reader-content" data-testid="reader-content">
+            <p class="empty-state">打开一本本地 TXT 小说，程序会自动识别章节、保存阅读位置，并按护眼主题显示正文。</p>
+            <div class="empty-state shortcuts-hint">
+              <p><kbd>Esc</kbd> 切换侧栏和工具栏</p>
+              <p><kbd>Alt</kbd> + <kbd>←</kbd><kbd>→</kbd> 上/下一页</p>
+              <p><kbd>Alt</kbd> + <kbd>↑</kbd><kbd>↓</kbd> 上/下一章</p>
+              <p><kbd>Alt</kbd> + <kbd>Q</kbd> 快速隐私屏</p>
+              <p><kbd>Alt</kbd> + <kbd>S</kbd> 显示/隐藏侧栏</p>
+              <p><kbd>Alt</kbd> + <kbd>H</kbd> 显示/隐藏工具栏</p>
+              <p><kbd>Alt</kbd> + <kbd>T</kbd> 切换主题</p>
+              <p><kbd>Alt</kbd> + <kbd>M</kbd> 低调模式</p>
+            </div>
+          </article>
+          <div id="privacyScreen" class="privacy-screen" hidden>
+            <pre>2026-06-24 14:40:12 INFO  sync completed
+2026-06-24 14:40:13 INFO  cache warmed
+2026-06-24 14:40:14 WARN  idle task skipped
+2026-06-24 14:40:16 INFO  index scan started
+2026-06-24 14:40:18 INFO  workspace snapshot saved
+2026-06-24 14:40:19 INFO  checking upstream metadata
+2026-06-24 14:40:22 INFO  dependency graph unchanged
+2026-06-24 14:40:25 INFO  local cache validated
+2026-06-24 14:40:27 INFO  background worker ready
+2026-06-24 14:40:31 WARN  retry queue is empty
+2026-06-24 14:40:34 INFO  telemetry batch skipped
+2026-06-24 14:40:36 INFO  file watcher refreshed
+2026-06-24 14:40:39 INFO  incremental task completed
+2026-06-24 14:40:41 INFO  pending changes: 0
+2026-06-24 14:40:43 INFO  waiting for next interval</pre>
+          </div>
+          <div id="dropOverlay" class="drop-overlay" hidden data-testid="drop-overlay">
+            <span>拖放 TXT 文件到此处</span>
+          </div>
+        </section>
+      </main>
+      <button id="restoreUi" class="restore-ui" type="button" title="恢复菜单和正文 (Esc)" aria-label="恢复菜单和正文">☰</button>
+    </div>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
