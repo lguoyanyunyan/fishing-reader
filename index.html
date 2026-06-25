@@ -112,7 +112,7 @@
 
         <section class="reader-scroll" id="readerScroll" tabindex="0" aria-label="小说正文">
           <article id="readerContent" class="reader-content" data-testid="reader-content">
-            <p class="empty-state">打开一本本地 TXT 小说，程序会自动识别章节、保存阅读位置，并按护眼主题显示正文。</p>
+            <p class="empty-state">点击「打开 TXT」选择一本本地 TXT 小说，程序会自动识别章节、保存阅读位置，并按护眼主题显示正文。</p>
             <div class="empty-state shortcuts-hint">
               <p><kbd>Esc</kbd> 切换侧栏和工具栏</p>
               <p><kbd>Alt</kbd> + <kbd>←</kbd><kbd>→</kbd> 上/下一页</p>
@@ -124,6 +124,9 @@
               <p><kbd>Alt</kbd> + <kbd>M</kbd> 低调模式</p>
             </div>
           </article>
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <span>拖放 TXT 文件到此处</span>
+          </div>
           <div id="privacyScreen" class="privacy-screen" hidden>
             <pre>2026-06-24 14:40:12 INFO  sync completed
 2026-06-24 14:40:13 INFO  cache warmed
@@ -141,9 +144,7 @@
 2026-06-24 14:40:41 INFO  pending changes: 0
 2026-06-24 14:40:43 INFO  waiting for next interval</pre>
           </div>
-          <div id="dropOverlay" class="drop-overlay" hidden data-testid="drop-overlay">
-            <span>拖放 TXT 文件到此处</span>
-          </div>
+
         </section>
       </main>
       <button id="restoreUi" class="restore-ui" type="button" title="恢复菜单和正文 (Esc)" aria-label="恢复菜单和正文">☰</button>

@@ -57,7 +57,6 @@ const elements = {
   progressText: document.querySelector("#progressText"),
   readerScroll: document.querySelector("#readerScroll"),
   readerContent: document.querySelector("#readerContent"),
-  dropOverlay: document.querySelector("#dropOverlay"),
   searchInput: document.querySelector("#searchInput"),
   searchResults: document.querySelector("#searchResults"),
   chapterList: document.querySelector("#chapterList"),
@@ -66,6 +65,7 @@ const elements = {
   toggleToolbar: document.querySelector("#toggleToolbar"),
   privacyToggle: document.querySelector("#privacyToggle"),
   privacyScreen: document.querySelector("#privacyScreen"),
+  dropOverlay: document.querySelector("#dropOverlay"),
   restoreUi: document.querySelector("#restoreUi"),
   prevPage: document.querySelector("#prevPage"),
   nextPage: document.querySelector("#nextPage"),
@@ -516,6 +516,32 @@ function clamp(value, min, max) {
   return Math.min(Math.max(value, min), max);
 }
 
+function wireFileDrop() {
+  if (!isTauriRuntime()) return;
+  const { listen } = window.__TAURI__.event;
+  listen("tauri://drag-enter", () => {
+    elements.dropOverlay.hidden = false;
+  });
+  listen("tauri://drag-over", () => {
+    elements.dropOverlay.hidden = false;
+  });
+  listen("tauri://drag-leave", () => {
+    elements.dropOverlay.hidden = true;
+  });
+  listen("tauri://drag-drop", (event) => {
+    elements.dropOverlay.hidden = true;
+    const paths = event.payload?.paths;
+    if (paths?.length) {
+      const txt = paths.find((p) => p.toLowerCase().endsWith(".txt"));
+      if (txt) {
+        handleFile({ path: txt }).catch((error) => {
+          elements.progressText.textContent = error.message || "文件加载失败";
+        });
+      }
+    }
+  });
+}
+
 function wireEvents() {
   elements.fileInput.addEventListener("change", (event) => {
     const file = event.target.files?.[0];
@@ -530,7 +556,7 @@ function wireEvents() {
   elements.windowMinimize.addEventListener("click", () => minimizeNativeWindow());
   elements.windowMaximize.addEventListener("click", () => toggleNativeMaximize());
   elements.windowClose.addEventListener("click", () => closeNativeWindow());
-  wireDragAndDrop();
+  wireFileDrop();
   elements.themeSelect.addEventListener("change", () => updateSetting("theme", elements.themeSelect.value));
   elements.titleInput.addEventListener("input", () => updateSetting("title", elements.titleInput.value));
   elements.fontSize.addEventListener("input", () => updateSetting("fontSize", Number(elements.fontSize.value)));
@@ -560,55 +586,6 @@ function wireEvents() {
   }, 120));
 
   window.addEventListener("keydown", handleShortcut, { capture: true });
-}
-
-function wireDragAndDrop() {
-  let dragDepth = 0;
-
-  window.addEventListener("dragenter", (event) => {
-    event.preventDefault();
-    dragDepth += 1;
-    if (hasFileDrag(event)) {
-      elements.dropOverlay.hidden = false;
-    }
-  });
-
-  window.addEventListener("dragover", (event) => {
-    if (!hasFileDrag(event)) return;
-    event.preventDefault();
-    event.dataTransfer.dropEffect = "copy";
-  });
-
-  window.addEventListener("dragleave", (event) => {
-    event.preventDefault();
-    dragDepth = Math.max(0, dragDepth - 1);
-    if (dragDepth === 0) {
-      elements.dropOverlay.hidden = true;
-    }
-  });
-
-  window.addEventListener("drop", (event) => {
-    event.preventDefault();
-    dragDepth = 0;
-    elements.dropOverlay.hidden = true;
-    const file = [...(event.dataTransfer.files || [])].find((candidate) => {
-      const name = candidate.name.toLowerCase();
-      return candidate.type === "text/plain" || name.endsWith(".txt");
-    });
-
-    if (!file) {
-      elements.progressText.textContent = "Drop a TXT file";
-      return;
-    }
-
-    handleFile(file).catch((error) => {
-      elements.progressText.textContent = error.message || "File load failed";
-    });
-  });
-}
-
-function hasFileDrag(event) {
-  return [...(event.dataTransfer?.types || [])].includes("Files");
 }
 
 function updateSetting(key, value) {
